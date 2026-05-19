@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lexicon — Dictionary</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+body {
+  min-height: 100vh;
+  font-family: 'Lora', Georgia, serif;
+  color: #2a1a08;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ── BACKGROUND: old parchment dictionary ── */
+body::before {
+  content:'';
+  position:fixed;inset:0;z-index:0;
+  /* Aged paper base */
+  background-color: #c8a96e;
+  background-image:
+    /* Dark edge vignette like old book */
+    radial-gradient(ellipse 120% 120% at 50% 50%, transparent 40%, rgba(60,30,5,0.55) 100%),
+    /* Horizontal text-line texture */
+    repeating-linear-gradient(
+      180deg,
+      transparent 0px,
+      transparent 28px,
+      rgba(100,60,15,0.07) 28px,
+      rgba(100,60,15,0.07) 29px
+    ),
+    /* Subtle vertical grain */
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 60px,
+      rgba(80,40,10,0.03) 60px,
+      rgba(80,40,10,0.03) 61px
+    ),
+    /* Paper tones — warm aged gradient */
+    linear-gradient(160deg,
+      #d4b07a 0%,
+      #c9a468 20%,
+      #b8924f 45%,
+      #c5a060 60%,
+      #b08040 80%,
+      #8a6028 100%
+    );
+}
+
+/* Aged spots & foxing */
+body::after {
+  content:'';
+  position:fixed;inset:0;z-index:0;
+  background-image:
+    radial-gradient(ellipse 3% 2% at 15% 22%, rgba(80,40,5,0.12) 0%, transparent 100%),
+    radial-gradient(ellipse 2% 3% at 73% 8%,  rgba(60,30,5,0.10) 0%, transparent 100%),
+    radial-gradient(ellipse 4% 2% at 88% 55%, rgba(90,50,10,0.09) 0%, transparent 100%),
+    radial-gradient(ellipse 2% 4% at 30% 80%, rgba(70,35,5,0.11) 0%, transparent 100%),
+    radial-gradient(ellipse 3% 2% at 55% 93%, rgba(80,45,8,0.08) 0%, transparent 100%),
+    radial-gradient(ellipse 5% 3% at 5%  65%, rgba(60,30,5,0.09) 0%, transparent 100%);
+  pointer-events:none;
+}
+
+.container {
+  position:relative;z-index:1;
+  max-width:680px;
+  margin:0 auto;
+  padding:52px 24px 80px;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+/* ── HEADER ── */
+header {
+  text-align:center;
+  margin-bottom:44px;
+  animation:fadeDown 0.7s ease both;
+}
+
+.header-rule {
+  display:flex;align-items:center;gap:14px;
+  margin-bottom:14px;
+}
+.header-rule::before,.header-rule::after {
+  content:'';flex:1;
+  height:1px;
+  background:linear-gradient(to right,transparent,rgba(90,50,15,0.45),transparent);
+}
+.ornament {
+  font-family:'Playfair Display',serif;
+  font-size:1.3rem;color:rgba(90,50,15,0.5);
+  line-height:1;
+}
+
+.brand {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(3rem,8vw,4.8rem);
+  font-weight:400;
+  letter-spacing:0.08em;
+  color:#2a1508;
+  text-shadow:1px 2px 0 rgba(255,230,180,0.4), 0 2px 12px rgba(60,30,5,0.3);
+  line-height:1;
+}
+.brand em{font-style:italic;color:#7a3d10;}
+
+.tagline {
+  margin-top:8px;
+  font-family:'Lora',serif;
+  font-size:0.78rem;
+  letter-spacing:0.28em;
+  text-transform:uppercase;
+  color:rgba(42,26,8,0.45);
+  font-weight:400;
+}
+
+/* ── SEARCH ── */
+.search-wrap {
+  width:100%;max-width:520px;
+  animation:fadeUp 0.7s 0.1s ease both;
+}
+
+.search-box {
+  display:flex;
+  background:rgba(255,245,220,0.55);
+  border:1px solid rgba(90,50,15,0.4);
+  border-radius:3px;
+  overflow:hidden;
+  box-shadow:
+    inset 0 1px 3px rgba(60,30,5,0.15),
+    0 4px 20px rgba(60,30,5,0.2);
+  transition:border-color 0.2s,box-shadow 0.2s;
+}
+.search-box:focus-within {
+  border-color:rgba(90,50,15,0.7);
+  box-shadow:
+    inset 0 1px 3px rgba(60,30,5,0.18),
+    0 6px 28px rgba(60,30,5,0.28);
+}
+
+#wordInput {
+  flex:1;background:transparent;
+  border:none;outline:none;
+  padding:16px 20px;
+  font-family:'Playfair Display',serif;
+  font-size:1.15rem;
+  color:#1e0f02;
+  caret-color:#7a3d10;
+}
+#wordInput::placeholder{color:rgba(42,26,8,0.35);font-style:italic;}
+
+#searchBtn {
+  background:#7a3d10;
+  border:none;
+  padding:16px 22px;
+  cursor:pointer;
+  color:#f5e8d0;
+  font-family:'Lora',serif;
+  font-size:0.78rem;
+  font-weight:600;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  transition:background 0.18s;
+  white-space:nowrap;
+  border-left:1px solid rgba(0,0,0,0.15);
+}
+#searchBtn:hover:not(:disabled){background:#8f4a18;}
+#searchBtn:disabled{opacity:0.45;cursor:not-allowed;}
+
+/* ── CARD ── */
+#result {
+  width:100%;max-width:520px;
+  margin-top:30px;
+}
+
+.card {
+  background:rgba(255,248,228,0.72);
+  border:1px solid rgba(90,50,15,0.28);
+  border-radius:4px;
+  padding:32px 36px;
+  box-shadow:
+    0 2px 0 rgba(255,255,200,0.4) inset,
+    0 20px 50px rgba(60,30,5,0.28);
+  animation:fadeUp 0.38s ease both;
+  position:relative;
+  overflow:hidden;
+}
+
+/* Faint background letter watermark */
+.card::before {
+  content:attr(data-letter);
+  position:absolute;
+  top:-10px;right:14px;
+  font-family:'Playfair Display',serif;
+  font-size:9rem;
+  font-style:italic;
+  color:rgba(90,50,15,0.055);
+  line-height:1;
+  pointer-events:none;
+  user-select:none;
+}
+
+.word-header {
+  display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+}
+.word-title {
+  font-family:'Playfair Display',serif;
+  font-size:2rem;font-weight:700;
+  color:#1e0f02;letter-spacing:-0.01em;
+}
+.phonetic {
+  font-family:'Lora',serif;font-style:italic;
+  font-size:0.88rem;color:#7a3d10;
+  font-weight:400;
+}
+
+.divider {
+  height:1px;
+  background:linear-gradient(to right,rgba(90,50,15,0.35),rgba(90,50,15,0.08),transparent);
+  margin:14px 0;
+}
+
+.pos-block{margin-bottom:20px;}
+.pos-block:last-child{margin-bottom:0;}
+
+.pos-tag {
+  display:inline-block;
+  font-family:'Lora',serif;font-style:italic;
+  font-size:0.82rem;color:#7a3d10;
+  border-bottom:1px solid rgba(90,50,15,0.3);
+  padding-bottom:1px;margin-bottom:9px;
+  font-weight:400;letter-spacing:0.04em;
+}
+
+.definition {
+  font-size:0.97rem;line-height:1.82;
+  color:rgba(30,15,2,0.85);
+  font-weight:400;margin-bottom:8px;
+}
+
+.example {
+  font-family:'Lora',serif;font-style:italic;
+  font-size:0.88rem;
+  color:rgba(42,26,8,0.48);
+  padding-left:14px;
+  border-left:2px solid rgba(90,50,15,0.22);
+  margin-top:7px;line-height:1.7;
+}
+
+.synonyms {
+  margin-top:10px;font-size:0.78rem;
+  color:rgba(42,26,8,0.42);letter-spacing:0.02em;
+}
+.synonyms b{color:rgba(122,61,16,0.75);font-weight:600;}
+
+/* Pronunciation bar */
+.pronounce-bar {
+  display:flex;align-items:center;gap:10px;
+  margin-top:12px;
+  padding:10px 14px;
+  background:rgba(122,61,16,0.07);
+  border:1px solid rgba(90,50,15,0.15);
+  border-radius:3px;
+}
+.speak-btn {
+  display:flex;align-items:center;justify-content:center;
+  width:32px;height:32px;flex-shrink:0;
+  background:#7a3d10;
+  border:none;border-radius:50%;
+  cursor:pointer;
+  transition:background 0.18s,transform 0.12s;
+  color:#f5e8d0;
+}
+.speak-btn:hover{background:#8f4a18;transform:scale(1.08);}
+.speak-btn:active{transform:scale(0.95);}
+.speak-btn svg{width:14px;height:14px;fill:currentColor;}
+.pronounce-label {
+  font-family:'Lora',serif;font-style:italic;
+  font-size:0.82rem;color:rgba(42,26,8,0.55);
+  flex:1;
+}
+.pronounce-phonetic {
+  font-family:'Lora',serif;font-style:italic;
+  font-size:0.88rem;color:#7a3d10;font-weight:600;
+}
+
+.loading {
+  display:flex;align-items:center;gap:12px;
+  padding:22px 0;
+  color:rgba(42,26,8,0.45);
+  font-family:'Lora',serif;font-style:italic;
+  font-size:0.9rem;
+  animation:fadeUp 0.3s ease both;
+}
+.spinner {
+  width:18px;height:18px;
+  border:1.5px solid rgba(90,50,15,0.2);
+  border-top-color:#7a3d10;
+  border-radius:50%;
+  animation:spin 0.72s linear infinite;flex-shrink:0;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.error-card {
+  padding:22px 28px;
+  background:rgba(180,60,30,0.08);
+  border:1px solid rgba(180,60,30,0.25);
+  border-radius:4px;
+  color:rgba(120,30,10,0.85);
+  font-size:0.88rem;line-height:1.65;
+  animation:fadeUp 0.3s ease both;
+}
+
+@keyframes fadeDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:480px){
+  .card{padding:22px 18px;}
+  .container{padding:36px 14px 60px;}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="header-rule"><span class="ornament">❧</span></div>
+    <div class="brand">Lex<em>icon</em></div>
+    <p class="tagline">The living dictionary</p>
+    <div class="header-rule" style="margin-top:14px;margin-bottom:0"><span class="ornament">❧</span></div>
+  </header>
+
+  <div class="search-wrap">
+    <div class="search-box">
+      <input type="text" id="wordInput" placeholder="Enter a word…" autocomplete="off" spellcheck="false"/>
+      <button id="searchBtn">Define</button>
+    </div>
+  </div>
+
+  <div id="result"></div>
+</div>
+
+<script>
+const input  = document.getElementById('wordInput');
+const btn    = document.getElementById('searchBtn');
+const result = document.getElementById('result');
+
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function lookup(){
+  const word = input.value.trim();
+  if(!word){input.focus();return;}
+  btn.disabled = true;
+  result.innerHTML = `<div class="loading"><div class="spinner"></div>Looking up <span style="margin-left:3px;color:#7a3d10">${esc(word)}</span>...</div>`;
+  try {
+    const resp = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+    if(resp.status===404) throw new Error('Word not found. Check spelling and try again.');
+    if(!resp.ok) throw new Error(`Server error (${resp.status}). Try again shortly.`);
+    const data = await resp.json();
+    render(data[0], word);
+  } catch(e){
+    result.innerHTML=`<div class="error-card">&#9888; ${esc(e.message)}</div>`;
+  } finally {
+    btn.disabled=false;
+  }
+}
+
+function speak(word){
+  if(!window.speechSynthesis)return;
+  const u=new SpeechSynthesisUtterance(word);
+  u.lang='en-US';u.rate=0.88;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+}
+
+function render(d, fallbackWord){
+  const word = d.word || fallbackWord;
+  const letter = word[0].toUpperCase();
+  // Get first phonetic with text
+  const phoneticObj = (d.phonetics||[]).find(p=>p.text) || {};
+  const phonetic = phoneticObj.text || '';
+  const audioUrl = phoneticObj.audio || (d.phonetics||[]).find(p=>p.audio)?.audio || '';
+
+  let html=`<div class="card" data-letter="${esc(letter)}">
+    <div class="word-header">
+      <span class="word-title">${esc(word)}</span>
+      ${phonetic?`<span class="phonetic">${esc(phonetic)}</span>`:''}
+    </div>
+    <div class="pronounce-bar">
+      <button class="speak-btn" onclick="${audioUrl ? `playAudio('${audioUrl}')` : `speak('${esc(word)}')`}" title="Hear pronunciation">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+      </button>
+      <span class="pronounce-label">Click to hear pronunciation</span>
+      ${phonetic?`<span class="pronounce-phonetic">${esc(phonetic)}</span>`:''}
+    </div>
+    <div class="divider"></div>`;
+
+  const meanings = (d.meanings||[]).slice(0,3);
+  for(let i=0;i<meanings.length;i++){
+    const m = meanings[i];
+    const defs = (m.definitions||[]).slice(0,2);
+    html+=`<div class="pos-block"><span class="pos-tag">${esc(m.partOfSpeech)}</span>`;
+    for(const def of defs){
+      html+=`<div class="definition">${esc(def.definition)}</div>`;
+      if(def.example) html+=`<div class="example">"${esc(def.example)}"</div>`;
+      const syns = (def.synonyms||[]).concat(m.synonyms||[]).slice(0,4);
+      if(syns.length) html+=`<div class="synonyms"><b>Also: </b>${syns.map(esc).join(', ')}</div>`;
+    }
+    html+=`</div>`;
+    if(i<meanings.length-1) html+=`<div class="divider"></div>`;
+  }
+
+  html+=`</div>`;
+  result.innerHTML=html;
+}
+
+function playAudio(url){
+  try{ new Audio(url).play(); } catch(e){ speak(input.value.trim()); }
+}
+
+btn.addEventListener('click',lookup);
+input.addEventListener('keydown',e=>{if(e.key==='Enter')lookup();});
+input.focus();
+</script>
+</body>
+</html>
